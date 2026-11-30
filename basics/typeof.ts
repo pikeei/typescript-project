@@ -13,7 +13,7 @@ const settings = {
 
 type Settings = typeof settings;
 
-function loadData(settings: Settings){
+function loadData(s: typeof settings){
     console.log(typeof settings);
 }
 
