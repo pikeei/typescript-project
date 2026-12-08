@@ -1,6 +1,7 @@
-function logger<T extends new (...args: any[])=>any>(target: T) {
+function logger<T extends new (...args: any[])=>any>(target: T, ctx: ClassDecoratorContext) {
     console.log('logger decorator called');
     console.log(target);
+    console.log(ctx);
 
     return class extends target{
         constructor(...args:any[]){
@@ -19,7 +20,8 @@ function autobind(
     console.log(context.name);
 }
 
-function fieldLogger(
+function replacer<T>(initValue:any){
+    return function replacerDecorator(
     target: undefined,
     context: ClassFieldDecoratorContext
 ) {
@@ -27,13 +29,15 @@ function fieldLogger(
 
     return (initialValue: any) => {
         console.log(initialValue);
-        return '';
+        return initValue;
     };
+  }
 }
+
 
 @logger 
 class Person  {
-    @fieldLogger
+    @replacer('PK')
     name = 'Max';
     constructor(){
         this.greet = this.greet.bind(this);
