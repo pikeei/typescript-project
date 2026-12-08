@@ -11,13 +11,33 @@ function logger<T extends new (...args: any[])=>any>(target: T) {
     }
 }
 
-function autobind(target: object, propertyKey: string | symbol, descriptor: PropertyDescriptor){
-    console.log(target);    
+function autobind(
+    target: Function,
+    context: ClassMethodDecoratorContext
+) {
+    console.log(target);
+    console.log(context.name);
 }
 
-@logger
+function fieldLogger(
+    target: undefined,
+    context: ClassFieldDecoratorContext
+) {
+    console.log("fieldLogger decorator called for property: " + String(context.name));
+
+    return (initialValue: any) => {
+        console.log(initialValue);
+        return '';
+    };
+}
+
+@logger 
 class Person  {
+    @fieldLogger
     name = 'Max';
+    constructor(){
+        this.greet = this.greet.bind(this);
+    }
     @autobind
     greet(){
     console.log('hello i am '+ this.name);
@@ -25,4 +45,5 @@ class Person  {
 }
 
 const max = new Person();   
-const julie = new Person();
+const greet = max.greet;
+greet();
