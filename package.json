@@ -1,16 +1,23 @@
 {
-  "name": "typescript-project",
+  "name": "understanding-typescript",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Understanding TypeScript Course Setup",
+  "main": "dist/app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "lite-server",
+    "build": "tsc",
+    "watch": "tsc -w",
+    "check:basics": "tsc -p basics"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "typescript",
+    "course"
+  ],
+  "author": "Maximilian Schwarzmüller",
   "license": "ISC",
-  "type": "commonjs",
   "devDependencies": {
+    "lite-server": "^2.5.4",
     "typescript": "^7.0.2"
   }
 }

@@ -1,5 +1,16 @@
-let userName: string;
 
-userName = 'PK';
+function Logger(){
+    
+}
 
-console.log(userName);
+class Person {
+    name = 'max'
+
+    constructor (){
+        console.log("Creating person")
+    }
+}
+
+const pers = new Person();
+
+console.log(pers.name);
