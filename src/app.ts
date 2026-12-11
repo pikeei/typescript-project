@@ -38,7 +38,19 @@ function autobind(target: any, methodName: string, descriptor: PropertyDescripto
     };
     return adjDescriptor; 
 }
+class ProjectList {
+    templateElement: HTMLTemplateElement;
+    hostElement: HTMLDivElement;        
+    element: HTMLElement;
+   constructor(){
+        this.templateElement= document.getElementById('project-list')! as HTMLTemplateElement;
+        this.hostElement= document.getElementById('app')! as HTMLDivElement;
 
+        const importedNode = document.importNode(this.templateElement.content,true);
+        this.element= importedNode.firstElementChild as HTMLFormElement;
+        this.element.id='user-input';
+   }
+}
 class ProjectInput{
     templateElement: HTMLTemplateElement;
     hostElement: HTMLDivElement;
