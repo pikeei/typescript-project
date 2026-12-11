@@ -1,5 +1,32 @@
-//autobind decorator
-
+//Validation to check user input
+interface Validatable {
+     value: string | number;
+     required: boolean;
+     minLength?: number;
+     maxLength?: number;
+     min?: number;
+     max?: number;
+}
+function validate(validateableInput: Validatable){
+    let isValid = true;
+    if (validateableInput.required){
+        isValid = isValid && validateableInput.value.toString().trim().length !== 0;
+    }
+    if (validateableInput.minLength && typeof validateableInput.value==='string'){
+        isValid = isValid && validateableInput.value.length >= validateableInput.minLength;
+    }
+        if (validateableInput.maxLength && typeof validateableInput.value==='string'){
+        isValid = isValid && validateableInput.value.length <= validateableInput.maxLength;
+    }
+    if (validateableInput.min!=null && typeof validateableInput.value==='number'){
+        isValid = isValid && validateableInput.value >= validateableInput.min;
+    }
+    if (validateableInput.max!=null && typeof validateableInput.value==='number'){
+        isValid = isValid && validateableInput.value <= validateableInput.max;
+    }
+    return isValid;
+}
+//Autobind decorator
 function autobind(target: any, methodName: string, descriptor: PropertyDescriptor){
     const originalMethod = descriptor.value;
     const adjDescriptor: PropertyDescriptor = {
@@ -32,13 +59,54 @@ class ProjectInput{
         this.configure();
         this.attach();
     }
+    private gatherUserInput():[string,string,number]|void{
+        const enteredTitle = this.titleInputElement.value;
+        const enteredDescription = this.descriptionInputElement.value;
+        const enteredPeople = this.peopleInputElement.value;
+
+        const titleValidatable: Validatable = {
+            value:enteredTitle,
+            required: true
+        }
+        const descriptionValidatable: Validatable = {
+            value:enteredDescription,
+            required: true,
+            minLength: 5
+        }
+        const peopleValidatable: Validatable = {
+            value:enteredPeople,
+            required: true,
+            min:1
+        }
+
+        if(
+            !validate(titleValidatable) || 
+            !validate(descriptionValidatable) || 
+            !validate(peopleValidatable)){
+            alert('Invalid Input, Please try again');
+            return 
+        }
+        else{
+            return [enteredTitle,enteredDescription,+enteredPeople];
+        }
+    }
+    private clearInput(){
+        this.titleInputElement.value='';
+        this.descriptionInputElement.value='';
+        this.peopleInputElement.value='';
+    }
     private attach(){
         this.hostElement.insertAdjacentElement('afterbegin',this.element);
     }
     @autobind
     private submitHandler(event: Event){
         event.preventDefault();
-        console.log(this.titleInputElement.value)
+        const userInput = this.gatherUserInput();
+        if (Array.isArray(userInput)){
+            const [title, desc, people] = userInput;
+            console.log(title, desc, people);
+        }
+        this.clearInput();
     }
     private configure(){
         this.element.addEventListener('submit',this.submitHandler);
