@@ -1,3 +1,31 @@
+//Project State Management
+
+class ProjectsState {
+    private projects: any[] = [];
+    private static instance: ProjectsState 
+    private constructor(){
+
+    }
+    static getInstance (){
+        if (this.instance){
+            return this.instance;
+        }
+        this.instance = new ProjectsState();
+        return this.instance
+    }
+    addProject(title: string, description: string, numberOfPeople: number){
+        const newProject = {
+            id: Math.random().toString(),
+            title: title,
+            description: description,
+            people: numberOfPeople
+        }; 
+        this.projects.push(newProject)
+    }
+}
+const projectState = ProjectsState.getInstance();
+
+
 //Validation to check user input
 interface Validatable {
      value: string | number;
@@ -52,6 +80,7 @@ class ProjectList {
         this.attached();
         this.renderContent();
    }
+
    private renderContent(){
     const listId =`${this.type}-project-list`;
     this.element.querySelector('ul')!.id=listId
@@ -129,8 +158,9 @@ class ProjectInput{
         if (Array.isArray(userInput)){
             const [title, desc, people] = userInput;
             console.log(title, desc, people);
-        }
+            projectState.addProject(title,desc,people)
         this.clearInput();
+        }
     }
     private configure(){
         this.element.addEventListener('submit',this.submitHandler);
