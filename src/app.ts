@@ -8,8 +8,9 @@ class Project {
     }
 }
 //Project State Management
+type Listener = (items:Project[]) => void;
 class ProjectsState { 
-    private listeners: any[] = [];
+    private listeners: Listener[] = [];
     private projects: Project[] = [];
     private static instance: ProjectsState 
     private constructor(){
@@ -22,7 +23,7 @@ class ProjectsState {
         this.instance = new ProjectsState();
         return this.instance
     }
-    addListener(listenerFn: Function){
+    addListener(listenerFn: Listener){
         this.listeners.push(listenerFn);
     }
     addProject(title: string, description: string, numberOfPeople: number){
@@ -93,7 +94,7 @@ class ProjectList {
         const importedNode = document.importNode(this.templateElement.content,true);
         this.element= importedNode.firstElementChild as HTMLElement;
         this.element.id=`${this.type}-projects`;
-            projectState.addListener((projects: any[])=>{
+            projectState.addListener((projects: Project[])=>{
                 this.assignedProjects = projects;
                 this.renderProject();
             });
