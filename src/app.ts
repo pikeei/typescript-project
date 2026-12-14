@@ -1,8 +1,16 @@
-//Project State Management
+//Project Type
+enum ProjectStatus  {
+    Active, 
+    Finished}
+class Project {
+    constructor(public id: string, public title: string, public description: string, public people: number, public status: ProjectStatus ){
 
+    }
+}
+//Project State Management
 class ProjectsState { 
     private listeners: any[] = [];
-    private projects: any[] = [];
+    private projects: Project[] = [];
     private static instance: ProjectsState 
     private constructor(){
 
@@ -18,12 +26,12 @@ class ProjectsState {
         this.listeners.push(listenerFn);
     }
     addProject(title: string, description: string, numberOfPeople: number){
-        const newProject = {
-            id: Math.random().toString(),
-            title: title,
-            description: description,
-            people: numberOfPeople
-        }; 
+        const newProject = new Project(
+            Math.random.toString(), 
+            title, 
+            description, 
+            numberOfPeople, 
+            ProjectStatus.Active)
         this.projects.push(newProject)
         for (const listenerFn of this.listeners){
             listenerFn(this.projects.slice());
@@ -77,7 +85,7 @@ class ProjectList {
     templateElement: HTMLTemplateElement;
     hostElement: HTMLDivElement;        
     element: HTMLElement;
-    assignedProjects: any[];
+    assignedProjects: Project[];
    constructor(private type: 'active' | 'finished'){
         this.templateElement= document.getElementById('project-list')! as HTMLTemplateElement;
         this.hostElement= document.getElementById('app')! as HTMLDivElement;
@@ -87,7 +95,7 @@ class ProjectList {
         this.element.id=`${this.type}-projects`;
             projectState.addListener((projects: any[])=>{
                 this.assignedProjects = projects;
-                this.renderProject;
+                this.renderProject();
             });
         this.attached();
         this.renderContent();
