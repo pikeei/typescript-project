@@ -82,6 +82,31 @@ function autobind(target: any, methodName: string, descriptor: PropertyDescripto
     };
     return adjDescriptor; 
 }
+
+//Base Class
+class Component<T extends HTMLElement, U extends HTMLElement> {
+    templateElement: HTMLTemplateElement;
+    hostElement: T;        
+    element: U;    
+    
+    constructor(
+        templateId: string, 
+        hostElementId: string, 
+        insertAtStart: boolean, newElementId?: string | undefined, ){
+        this.templateElement= document.getElementById('project-list')! as HTMLTemplateElement;
+        this.hostElement= document.getElementById(hostElementId)! as T;     
+        this.assignedProjects =[];
+        const importedNode = document.importNode(this.templateElement.content,true);
+        this.element= importedNode.firstElementChild as U;
+        if (newElementId){
+            this.element.id= newElementId;  
+        }
+        this.attached(insertAtStart);
+    }       
+    private attached(insertAtBeginning){
+    this.hostElement.insertAdjacentElement('beforeend',this.element);
+   }
+}
 class ProjectList {
     templateElement: HTMLTemplateElement;
     hostElement: HTMLDivElement;        
@@ -110,6 +135,7 @@ class ProjectList {
 
    private renderProject(){
         const listEl = document.getElementById(`${this.type}-project-list`)! as HTMLUListElement
+        listEl.innerHTML='';
         for (const prjItem of this.assignedProjects){
             const listItem = document.createElement('li')
             listItem.textContent = prjItem.title
@@ -147,7 +173,7 @@ class ProjectInput{
         this.peopleInputElement = this.element.querySelector('#people') as HTMLInputElement;
         this.configure();
         this.attach();
-    }
+    }   
     private gatherUserInput():[string,string,number]|void{
         const enteredTitle = this.titleInputElement.value;
         const enteredDescription = this.descriptionInputElement.value;
