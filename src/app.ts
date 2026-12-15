@@ -84,7 +84,7 @@ function autobind(target: any, methodName: string, descriptor: PropertyDescripto
 }
 
 //Base Class
-class Component<T extends HTMLElement, U extends HTMLElement> {
+abstract class Component<T extends HTMLElement, U extends HTMLElement> {
     templateElement: HTMLTemplateElement;
     hostElement: T;        
     element: U;    
@@ -95,7 +95,6 @@ class Component<T extends HTMLElement, U extends HTMLElement> {
         insertAtStart: boolean, newElementId?: string | undefined, ){
         this.templateElement= document.getElementById('project-list')! as HTMLTemplateElement;
         this.hostElement= document.getElementById(hostElementId)! as T;     
-        this.assignedProjects =[];
         const importedNode = document.importNode(this.templateElement.content,true);
         this.element= importedNode.firstElementChild as U;
         if (newElementId){
@@ -103,34 +102,33 @@ class Component<T extends HTMLElement, U extends HTMLElement> {
         }
         this.attached(insertAtStart);
     }       
-    private attached(insertAtBeginning){
-    this.hostElement.insertAdjacentElement('beforeend',this.element);
+    private attached(insertAtBeginning: boolean){
+    this.hostElement.insertAdjacentElement(insertAtBeginning ? 'afterbegin': 'beforeend',this.element);
    }
+   abstract configure(): void;
+   abstract renderContent(): void;
 }
-class ProjectList {
-    templateElement: HTMLTemplateElement;
-    hostElement: HTMLDivElement;        
-    element: HTMLElement;
+class ProjectList extends Component<HTMLDivElement, HTMLElement> {
     assignedProjects: Project[];
-   constructor(private type: 'active' | 'finished'){
-        this.templateElement= document.getElementById('project-list')! as HTMLTemplateElement;
-        this.hostElement= document.getElementById('app')! as HTMLDivElement;
+    constructor(private type: 'active' | 'finished'){
+        super('project-list', 'app',false, `${type}-projects`);
+ 
         this.assignedProjects =[];
-        const importedNode = document.importNode(this.templateElement.content,true);
-        this.element= importedNode.firstElementChild as HTMLElement;
-        this.element.id=`${this.type}-projects`;
-            projectState.addListener((projects: Project[])=>{
-                const relevantProjects = projects.filter(prj => {
-                    if (this.type==='active'){
-                        return prj.status=== ProjectStatus.Active;
-                    }
-                     return prj.status=== ProjectStatus.Finished;
-                });
-                this.assignedProjects = relevantProjects;
-                this.renderProject();
-            });
-        this.attached();
+
         this.renderContent();
+   }
+
+    configure(): void {
+        projectState.addListener((projects: Project[])=>{
+            const relevantProjects = projects.filter(prj => {
+                if (this.type==='active'){
+                    return prj.status=== ProjectStatus.Active;
+                }
+                    return prj.status=== ProjectStatus.Finished;
+            });
+            this.assignedProjects = relevantProjects;
+            this.renderProject();
+        });       
    }
 
    private renderProject(){
@@ -143,15 +141,11 @@ class ProjectList {
         }
    }
 
-   private renderContent(){
+    renderContent(){
     const listId =`${this.type}-project-list`;
     this.element.querySelector('ul')!.id=listId
     this.element.querySelector('h2')!.textContent=this.type.toUpperCase()+' PROJECTS';
 
-   }
-   private attached(){
-
-    this.hostElement.insertAdjacentElement('beforeend',this.element);
    }
 }
 class ProjectInput{
