@@ -8,13 +8,18 @@ class Project {
     }
 }
 //Project State Management
-type Listener = (items:Project[]) => void;
-class ProjectsState { 
-    private listeners: Listener[] = [];
+type Listener<T> = (items:T[]) => void;
+class State<T> {
+    protected listeners: Listener<T>[] = [];
+    addListener(listenerFn: Listener<T>){
+        this.listeners.push(listenerFn);
+    }
+}
+class ProjectsState extends State<Project> { 
     private projects: Project[] = [];
     private static instance: ProjectsState 
     private constructor(){
-
+        super();
     }
     static getInstance (){
         if (this.instance){
@@ -23,12 +28,10 @@ class ProjectsState {
         this.instance = new ProjectsState();
         return this.instance
     }
-    addListener(listenerFn: Listener){
-        this.listeners.push(listenerFn);
-    }
+
     addProject(title: string, description: string, numberOfPeople: number){
         const newProject = new Project(
-            Math.random.toString(), 
+            Math.random().toString(), 
             title, 
             description, 
             numberOfPeople, 
@@ -93,7 +96,7 @@ abstract class Component<T extends HTMLElement, U extends HTMLElement> {
         templateId: string, 
         hostElementId: string, 
         insertAtStart: boolean, newElementId?: string | undefined, ){
-        this.templateElement= document.getElementById('project-list')! as HTMLTemplateElement;
+        this.templateElement= document.getElementById(templateId)! as HTMLTemplateElement;
         this.hostElement= document.getElementById(hostElementId)! as T;     
         const importedNode = document.importNode(this.templateElement.content,true);
         this.element= importedNode.firstElementChild as U;
@@ -114,10 +117,15 @@ class ProjectList extends Component<HTMLDivElement, HTMLElement> {
         super('project-list', 'app',false, `${type}-projects`);
  
         this.assignedProjects =[];
-
+        this.configure()
         this.renderContent();
    }
+    renderContent(){
+    const listId =`${this.type}-project-list`;
+    this.element.querySelector('ul')!.id=listId
+    this.element.querySelector('h2')!.textContent=this.type.toUpperCase()+' PROJECTS';
 
+   }
     configure(): void {
         projectState.addListener((projects: Project[])=>{
             const relevantProjects = projects.filter(prj => {
@@ -140,34 +148,24 @@ class ProjectList extends Component<HTMLDivElement, HTMLElement> {
             listEl?.appendChild(listItem)
         }
    }
-
-    renderContent(){
-    const listId =`${this.type}-project-list`;
-    this.element.querySelector('ul')!.id=listId
-    this.element.querySelector('h2')!.textContent=this.type.toUpperCase()+' PROJECTS';
-
-   }
 }
-class ProjectInput{
-    templateElement: HTMLTemplateElement;
-    hostElement: HTMLDivElement;
-    element: HTMLFormElement;
+class ProjectInput extends Component<HTMLDivElement, HTMLFormElement>{
     titleInputElement: HTMLInputElement;
     descriptionInputElement: HTMLInputElement;
     peopleInputElement: HTMLInputElement;
     constructor(){
-        this.templateElement= document.getElementById('project-input')! as HTMLTemplateElement;
-        this.hostElement= document.getElementById('app')! as HTMLDivElement;
-
-        const importedNode = document.importNode(this.templateElement.content,true);
-        this.element= importedNode.firstElementChild as HTMLFormElement;
-        this.element.id='user-input';
+        super('project-input', 'app', true, 'user-input')
         this.titleInputElement = this.element.querySelector('#title') as HTMLInputElement;
         this.descriptionInputElement = this.element.querySelector('#description') as HTMLInputElement;
         this.peopleInputElement = this.element.querySelector('#people') as HTMLInputElement;
         this.configure();
-        this.attach();
     }   
+        configure(){
+    this.element.addEventListener('submit',this.submitHandler);
+        }
+        renderContent(): void {
+            
+        }
     private gatherUserInput():[string,string,number]|void{
         const enteredTitle = this.titleInputElement.value;
         const enteredDescription = this.descriptionInputElement.value;
@@ -204,9 +202,7 @@ class ProjectInput{
         this.descriptionInputElement.value='';
         this.peopleInputElement.value='';
     }
-    private attach(){
-        this.hostElement.insertAdjacentElement('afterbegin',this.element);
-    }
+
     @autobind
     private submitHandler(event: Event){
         event.preventDefault();
@@ -218,9 +214,7 @@ class ProjectInput{
         this.clearInput();
         }
     }
-    private configure(){
-        this.element.addEventListener('submit',this.submitHandler);
-    }
+
 }
 const prjInput = new ProjectInput();
 const activePrjList = new ProjectList('active');
