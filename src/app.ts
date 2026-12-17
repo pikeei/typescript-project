@@ -1,3 +1,13 @@
+//Drag and drop interface
+interface Draggable{
+    dragStartHandler(event: DragEvent):void;
+    dragEndHandler(event: DragEvent): void;
+}
+interface DragTarget{
+    dragOver()
+    dropHandler()
+    dragLeaveHandler()
+}
 //Project Type
 enum ProjectStatus  {
     Active, 
@@ -112,7 +122,7 @@ abstract class Component<T extends HTMLElement, U extends HTMLElement> {
    abstract renderContent(): void;
 }
 // Project Item
-class ProjectItem extends Component<HTMLUListElement, HTMLLIElement> {
+class ProjectItem extends Component<HTMLUListElement, HTMLLIElement> implements Draggable {
     private project: Project;
     get persons(){
         if(this.project.people===1){
@@ -128,8 +138,17 @@ class ProjectItem extends Component<HTMLUListElement, HTMLLIElement> {
         this.configure();
         this.renderContent();
     }
+    @autobind
+    dragStartHandler(event: DragEvent): void {
+        console.log(event)
+    }
+    dragEndHandler(_: DragEvent): void {
+        console.log('DragEnd')
+    }
 
     configure()  {
+        this.element.addEventListener('dragstart', this.dragStartHandler)
+        this.element.addEventListener('dragstart', this.dragEndHandler)
         
     }
     renderContent() {
