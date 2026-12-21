@@ -47,6 +47,17 @@ class ProjectsState extends State<Project> {
             numberOfPeople, 
             ProjectStatus.Active)
         this.projects.push(newProject)
+        this.updateListeners();
+    }
+    moveProject(projectId: string, newStatus: ProjectStatus){
+       const project= this.projects.find(prj=>prj.id===projectId);
+        if (project && project.status !==newStatus   ){
+            project.status = newStatus
+            this.updateListeners();                    
+
+        }
+    }    
+    private updateListeners()    {
         for (const listenerFn of this.listeners){
             listenerFn(this.projects.slice());
         }
@@ -141,11 +152,12 @@ class ProjectItem extends Component<HTMLUListElement, HTMLLIElement> implements 
     @autobind
     dragStartHandler(event: DragEvent): void {
         console.log(event)
+        event.dataTransfer?.setData('text/plain', this.project.id);
+        event.dataTransfer!.effectAllowed = 'move';
     }
     dragEndHandler(event: DragEvent): void {
         console.log('DragEnd')
-        event.dataTransfer?.setData('text/plain', this.project.id);
-        event.dataTransfer!.effectAllowed = 'move';
+
     }
 
     configure()  {
@@ -178,13 +190,15 @@ class ProjectList extends Component<HTMLDivElement, HTMLElement> implements Drag
     }
 
    }
+   @autobind
    dropHandler(event: DragEvent) {
-       console.log(event.dataTransfer!.getData('text/plain'))
+       const prjId = (event.dataTransfer!.getData('text/plain'))
+       projectState.moveProject(prjId,this.type==='active'? ProjectStatus.Active: ProjectStatus.Finished )
    }
    @autobind
    dragLeaveHandler(_: DragEvent) {
 
-    const listEl = this.element.querySelector('ul')!;
+    const listEl = this.element.querySelector('ul')!;   
     listEl.classList.remove('droppable');
    }
     renderContent(){
